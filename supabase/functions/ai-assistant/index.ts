@@ -44,6 +44,7 @@ const ASSISTANT_REPLY_FORMAT_INSTRUCTIONS = [
   'Never output the heading Next step:.',
   'For app guidance questions, include Steps: with Step 1:, Step 2:, and Step 3: when three useful actions exist.',
   'Do not add Steps: when no user action is needed.',
+  'Never put a step number alone on its own line; each Step line must contain the full action text.',
   'Limit steps to 3, and make each step short, concrete, and action-first.',
   'Do not use Markdown, asterisks, bold text, bullet markers, numbered Markdown lists, # headings, backticks, Markdown links, emoji, or decorative formatting.',
   'Use double quotes for app buttons, page names, and clickable text, for example Tap "Map" or Press "Send".',

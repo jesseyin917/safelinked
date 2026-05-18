@@ -92,6 +92,26 @@ const tests: TestCase[] = [
     },
   },
   {
+    name: 'drops standalone numeric lines from assistant steps',
+    run: () => {
+      const reply = normalizeAssistantReply([
+        'Answer:',
+        'To use the community map, follow these simple steps.',
+        '',
+        'Steps:',
+        '1',
+        'Tap "Map".',
+        '2',
+        'Use filters to narrow the results.',
+      ].join('\n'));
+
+      assert.doesNotMatch(reply, /Step 1: 1/);
+      assert.doesNotMatch(reply, /Step 3: 2/);
+      assert.match(reply, /Step 1: Tap "Map"\./);
+      assert.match(reply, /Step 2: Use filters to narrow the results\./);
+    },
+  },
+  {
     name: 'suggests a warm outer layer at 12 degrees',
     run: () => {
       const advice = buildClothingAdvice(weather({ temp: 12, code: 2, description: 'Partly cloudy' }));

@@ -5,6 +5,7 @@ const SAFETY_LINE_PATTERN = /\b(emergency|urgent|danger|unsafe|dizzy|unwell|heat
 const INCOMPLETE_ENDING_PATTERN = /\b(?:the|a|an|to|for|with|and|or|on|in|at|by|of|this|that)\.?$/i;
 const TRUNCATED_EMERGENCY_PATTERN = /(?:,\s*)?(?:please\s+)?contact emergency$/i;
 const HEADING_PATTERN = /^(Answer|Steps?|Next steps?|Next step|Safety note|Note|Places to check):?\s*(.*)$/i;
+const STANDALONE_STEP_NUMBER_PATTERN = /^\d+\.?$/;
 
 type ReplySection = 'answer' | 'steps' | 'safety' | 'places';
 
@@ -147,7 +148,7 @@ function cleanAnswer(lines: string[], hasSteps: boolean): string {
 function formatSteps(lines: string[]): string[] {
   return cleanSectionLines(lines)
     .map(stripStepPrefix)
-    .filter(Boolean)
+    .filter(line => line && !STANDALONE_STEP_NUMBER_PATTERN.test(line))
     .slice(0, 3)
     .map((line, index) => `Step ${index + 1}: ${line}`);
 }
