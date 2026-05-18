@@ -2,6 +2,7 @@ import { Loader2, MessageCircleQuestion, SendHorizontal, Sparkles, X } from 'luc
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { fetchAssistantReply, type AssistantChatMessage } from '../lib/aiAssistant';
+import { buildAssistantGuidanceReply } from '../lib/assistantGuidance';
 import { normalizeAssistantReply } from '../lib/assistantReplyFormat';
 import {
   getAssistantPageHint,
@@ -64,13 +65,15 @@ export default function AIAssistantFloatingButton() {
     setLoading(true);
 
     try {
-      const serviceMatches = await loadRelevantAssistantServices(message);
-      const answer = await fetchAssistantReply({
-        message,
-        history,
-        pagePath: pathname,
-        serviceMatches,
-      });
+      const localGuidance = buildAssistantGuidanceReply(message, pathname);
+      const answer = localGuidance
+        ? normalizeAssistantReply(localGuidance)
+        : await fetchAssistantReply({
+            message,
+            history,
+            pagePath: pathname,
+            serviceMatches: await loadRelevantAssistantServices(message),
+          });
 
       setMessages(prev => [
         ...prev,
