@@ -1,7 +1,7 @@
 import { Outlet, NavLink } from 'react-router-dom';
 import { Dumbbell, Home, Map, HelpCircle, Settings, Snowflake } from 'lucide-react';
 import { useState } from 'react';
-import { useAccessibility } from '../contexts/AccessibilityContext';
+import { useAccessibility } from '../contexts/useAccessibility';
 import Modal from '../components/ui/Modal';
 import AIAssistantFloatingButton from '../components/AIAssistantFloatingButton';
 

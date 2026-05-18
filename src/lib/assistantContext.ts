@@ -41,11 +41,11 @@ const CATEGORY_KEYWORDS: Array<{ value: string; keywords: string[] }> = [
 const PAGE_HINTS = [
   {
     test: (pagePath: string) => pagePath.startsWith('/senior/map'),
-    hint: 'Map helps you find nearby services, search by suburb or postcode, filter categories, and check transport options.',
+    hint: 'Map helps you find nearby services, search by suburb or postcode, filter categories, and open Google Maps directions.',
     prompts: [
       'How do I find nearby services?',
       'How do I search by suburb or postcode?',
-      'How do I check transport options?',
+      'How do I open directions in Google Maps?',
     ],
   },
   {

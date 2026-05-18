@@ -6,18 +6,7 @@ import type { Coordinates } from '../lib/serviceSearch';
 import type { TransitStopOption } from '../lib/transport';
 import type { ServiceLocation } from '../types';
 import Badge from './ui/Badge';
-
-export const categoryColors: Record<string, string> = {
-  health: '#059669',
-  food_bank: '#d97706',
-  community_center: '#0284c7',
-  library: '#7c3aed',
-  transport: '#dc2626',
-  housing: '#0d9488',
-  counseling: '#db2777',
-  outdoor: '#16a34a',
-  default: '#6b7280',
-};
+import { categoryColors } from '../lib/categoryColors';
 
 function createServiceIcon(category: string, selected = false, compact = false) {
   const color = categoryColors[category] || categoryColors.default;

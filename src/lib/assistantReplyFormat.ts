@@ -1,28 +1,18 @@
 const GENERIC_ASSISTANT_ERROR = 'AI help is unavailable right now. Please try again in a moment.';
-const ALLOWED_SECTION_HEADING_PATTERN = /^(Answer|Next step|Note|Places to check):(?:\n|$)/;
-const ACTION_LINE_PATTERN = /^(Tap|Open|Press|Choose|Select|Click|Use|Enter|Type|Search|Ask|Call|Check|Go to)\b/i;
+const FALLBACK_ANSWER = 'Here are the steps to follow.';
+const ACTION_LINE_PATTERN = /^(Tap|Open|Press|Choose|Select|Click|Use|Enter|Type|Search|Ask|Call|Check|Go to|See|Find|Look|Read)\b/i;
+const SAFETY_LINE_PATTERN = /\b(emergency|urgent|danger|unsafe|dizzy|unwell|heat|too hot|very cold)\b/i;
 const INCOMPLETE_ENDING_PATTERN = /\b(?:the|a|an|to|for|with|and|or|on|in|at|by|of|this|that)\.?$/i;
+const TRUNCATED_EMERGENCY_PATTERN = /(?:,\s*)?(?:please\s+)?contact emergency$/i;
+const HEADING_PATTERN = /^(Answer|Steps?|Next steps?|Next step|Safety note|Note|Places to check):?\s*(.*)$/i;
 
-function trimDanglingFragment(value: string): string {
-  const lines = value.split('\n');
-  const lastIndex = lines.length - 1;
-  const lastLine = lines[lastIndex].trimEnd();
-  const sentenceEndIndex = Math.max(lastLine.lastIndexOf('.'), lastLine.lastIndexOf('!'), lastLine.lastIndexOf('?'));
+type ReplySection = 'answer' | 'steps' | 'safety' | 'places';
 
-  if (sentenceEndIndex >= 0 && sentenceEndIndex < lastLine.length - 1) {
-    const trailingFragment = lastLine.slice(sentenceEndIndex + 1).trim();
-    if (trailingFragment && trailingFragment.split(/\s+/).length <= 4) {
-      lines[lastIndex] = lastLine.slice(0, sentenceEndIndex + 1);
-      return lines.join('\n').trim();
-    }
-  }
-
-  if (INCOMPLETE_ENDING_PATTERN.test(lastLine) && lines.length > 1) {
-    lines.pop();
-    return lines.join('\n').trim();
-  }
-
-  return value;
+interface ReplyParts {
+  answer: string[];
+  steps: string[];
+  safety: string[];
+  places: string[];
 }
 
 function cleanLine(line: string): string {
@@ -31,49 +21,196 @@ function cleanLine(line: string): string {
     .replace(/^\s*(?:[-*\u2022]+|\d+[.)])\s+/, '')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1')
     .replace(/[`*]/g, '')
-    .trimEnd();
+    .trim();
 }
 
-export function normalizeAssistantReply(raw: string): string {
-  const cleaned = trimDanglingFragment(raw
+function canonicalSection(value: string): ReplySection {
+  const normalized = value.toLowerCase();
+
+  if (normalized.startsWith('step') || normalized.startsWith('next step')) return 'steps';
+  if (normalized === 'safety note' || normalized === 'note') return 'safety';
+  if (normalized === 'places to check') return 'places';
+  return 'answer';
+}
+
+function normalizeLines(raw: string): string[] {
+  return raw
     .replace(/\r\n?/g, '\n')
     .split('\n')
     .map(cleanLine)
-    .join('\n')
-    .replace(/[ \t]+\n/g, '\n')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim());
+    .filter(Boolean);
+}
 
-  if (!cleaned) return GENERIC_ASSISTANT_ERROR;
-
-  if (ALLOWED_SECTION_HEADING_PATTERN.test(cleaned)) {
-    return cleaned;
+function appendLine(parts: ReplyParts, section: ReplySection, line: string) {
+  if (section !== 'safety' && SAFETY_LINE_PATTERN.test(line)) {
+    parts.safety.push(line);
+    return;
   }
 
-  const sections = cleaned
-    .split(/\n{2,}/)
-    .map(section => section.trim())
-    .filter(Boolean);
+  parts[section].push(line);
+}
 
-  if (sections.length <= 1) {
-    const lines = cleaned
-      .split('\n')
-      .map(line => line.trim())
-      .filter(Boolean);
-    const actionStartIndex = lines.findIndex((line, index) => index > 0 && ACTION_LINE_PATTERN.test(line));
+function parseReply(raw: string): ReplyParts {
+  const parts: ReplyParts = {
+    answer: [],
+    steps: [],
+    safety: [],
+    places: [],
+  };
+  let currentSection: ReplySection = 'answer';
+  let hasSeenHeading = false;
 
-    if (actionStartIndex > 0) {
-      return [
-        `Answer:\n${lines.slice(0, actionStartIndex).join('\n')}`,
-        `Next step:\n${lines.slice(actionStartIndex).join('\n')}`,
-      ].join('\n\n');
+  for (const line of normalizeLines(raw)) {
+    const headingMatch = line.match(HEADING_PATTERN);
+
+    if (headingMatch) {
+      currentSection = canonicalSection(headingMatch[1]);
+      hasSeenHeading = true;
+      const inlineText = headingMatch[2]?.trim();
+      if (inlineText) {
+        appendLine(parts, currentSection, inlineText);
+      }
+      continue;
     }
 
-    return `Answer:\n${cleaned}`;
+    if (!hasSeenHeading && ACTION_LINE_PATTERN.test(line) && currentSection === 'answer') {
+      parts.steps.push(line);
+      continue;
+    }
+
+    appendLine(parts, currentSection, line);
   }
 
-  return [
-    `Answer:\n${sections[0]}`,
-    `Next step:\n${sections.slice(1).join('\n')}`,
-  ].join('\n\n');
+  return parts;
+}
+
+function stripStepPrefix(line: string): string {
+  return line
+    .replace(/^Step\s*\d+\s*[:.)-]\s*/i, '')
+    .replace(/^\d+\s*[:.)-]\s*/, '')
+    .trim();
+}
+
+function trimIncompleteLine(line: string): string {
+  const withoutEmergencyFragment = line.replace(TRUNCATED_EMERGENCY_PATTERN, '').trim();
+  if (withoutEmergencyFragment !== line.trim()) {
+    return '';
+  }
+
+  const quoteCount = (line.match(/"/g) ?? []).length;
+  if (quoteCount % 2 === 1 || /\b(?:check for|look for|search for)\s*"?$/i.test(line)) {
+    return '';
+  }
+
+  const sentenceEndIndex = Math.max(line.lastIndexOf('.'), line.lastIndexOf('!'), line.lastIndexOf('?'));
+  if (sentenceEndIndex >= 0 && sentenceEndIndex < line.length - 1) {
+    const trailingFragment = line.slice(sentenceEndIndex + 1).trim();
+    if (trailingFragment && trailingFragment.split(/\s+/).length <= 4) {
+      return line.slice(0, sentenceEndIndex + 1).trim();
+    }
+  }
+
+  if (INCOMPLETE_ENDING_PATTERN.test(line)) {
+    return '';
+  }
+
+  return line;
+}
+
+function cleanSectionLines(lines: string[]): string[] {
+  return lines
+    .map(trimIncompleteLine)
+    .map(line => line.trim())
+    .filter(Boolean);
+}
+
+function splitAnswerActions(parts: ReplyParts) {
+  const actionStartIndex = parts.answer.findIndex((line, index) => index > 0 && ACTION_LINE_PATTERN.test(line));
+
+  if (actionStartIndex > 0) {
+    parts.steps.unshift(...parts.answer.slice(actionStartIndex));
+    parts.answer = parts.answer.slice(0, actionStartIndex);
+  }
+}
+
+function cleanAnswer(lines: string[], hasSteps: boolean): string {
+  const cleaned = cleanSectionLines(lines)
+    .filter(line => !/^(you can|on the home page, you can|to do this|follow these simple steps):?$/i.test(line));
+
+  if (cleaned.length === 0 && hasSteps) return FALLBACK_ANSWER;
+  if (cleaned.length === 0) return GENERIC_ASSISTANT_ERROR;
+
+  const firstLine = cleaned[0].replace(/:\s*$/, '.');
+  return [firstLine, ...cleaned.slice(1)].join('\n');
+}
+
+function formatSteps(lines: string[]): string[] {
+  return cleanSectionLines(lines)
+    .map(stripStepPrefix)
+    .filter(Boolean)
+    .slice(0, 3)
+    .map((line, index) => `Step ${index + 1}: ${line}`);
+}
+
+function buildFallbackSteps(answer: string): string[] {
+  if (/\b(air-conditioned|air conditioned|cooling|cool place|cool places|library)\b/i.test(answer)) {
+    return [
+      'Step 1: Tap "Air-conditioned indoor" if you see it.',
+      'Step 2: Tap "Map" if you want to search nearby places.',
+      'Step 3: Tap a place to check its address before leaving.',
+    ];
+  }
+
+  if (/\b(home page|weather|community updates|quick links|support summaries)\b/i.test(answer)) {
+    return [
+      'Step 1: Check the weather at the top of the home page.',
+      'Step 2: Tap a quick button that matches what you need.',
+      'Step 3: Ask me about a specific button if you want help.',
+    ];
+  }
+
+  if (/\b(map|nearby services|local services|services)\b/i.test(answer)) {
+    return [
+      'Step 1: Tap "Map".',
+      'Step 2: Use search or filters to narrow the results.',
+      'Step 3: Tap a place to see more details.',
+    ];
+  }
+
+  return [];
+}
+
+function buildFallbackSafetyNote(answer: string): string[] {
+  if (/\b(air-conditioned|air conditioned|cooling|cool place|cool places|too hot|heat)\b/i.test(answer)) {
+    return ['If you feel dizzy or very unwell from heat, call emergency services or a trusted person right away.'];
+  }
+
+  return [];
+}
+
+export function normalizeAssistantReply(raw: string): string {
+  const parts = parseReply(raw);
+  splitAnswerActions(parts);
+
+  const steps = formatSteps(parts.steps);
+  const answer = cleanAnswer(parts.answer, steps.length > 0);
+  const places = cleanSectionLines(parts.places);
+  const safety = cleanSectionLines(parts.safety);
+  const finalSteps = steps.length > 0 ? steps : buildFallbackSteps(answer);
+  const finalSafety = safety.length > 0 ? safety : buildFallbackSafetyNote(answer);
+  const outputSections = [`Answer:\n${answer}`];
+
+  if (finalSteps.length > 0) {
+    outputSections.push(`Steps:\n${finalSteps.join('\n')}`);
+  }
+
+  if (places.length > 0) {
+    outputSections.push(`Places to check:\n${places.join('\n')}`);
+  }
+
+  if (finalSafety.length > 0) {
+    outputSections.push(`Safety note:\n${finalSafety.join('\n')}`);
+  }
+
+  return outputSections.join('\n\n').trim();
 }

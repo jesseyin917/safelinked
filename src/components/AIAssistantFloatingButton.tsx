@@ -16,7 +16,7 @@ interface ChatMessage extends AssistantChatMessage {
 const INITIAL_MESSAGE: ChatMessage = {
   id: 'assistant-welcome',
   role: 'assistant',
-  content: 'Answer:\nI can help with SafeConnect services, weather, clothing advice, maps, and help steps.\n\nNext step:\nAsk a short question, or tap one of the suggested questions below.',
+  content: 'Answer:\nI can help you use SafeConnect one step at a time.\n\nSteps:\nStep 1: Ask what you want to do.\nStep 2: Tap a suggested question if it matches your need.\nStep 3: Follow the steps I give you.',
 };
 
 function buildMessageId(prefix: string) {
@@ -29,7 +29,6 @@ export default function AIAssistantFloatingButton() {
   const [inputValue, setInputValue] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -62,7 +61,6 @@ export default function AIAssistantFloatingButton() {
 
     setMessages(prev => [...prev, nextUserMessage]);
     setInputValue('');
-    setErrorMessage('');
     setLoading(true);
 
     try {
@@ -86,7 +84,6 @@ export default function AIAssistantFloatingButton() {
       const nextErrorMessage = normalizeAssistantReply(
         error instanceof Error ? error.message : 'AI help is unavailable right now. Please try again in a moment.',
       );
-      setErrorMessage(nextErrorMessage);
       setMessages(prev => [
         ...prev,
         {
@@ -217,8 +214,6 @@ export default function AIAssistantFloatingButton() {
                 Send
               </button>
             </div>
-
-            {errorMessage ? <p className="mt-2 text-xs text-amber-700">{errorMessage}</p> : null}
           </form>
         </div>
       ) : (

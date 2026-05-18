@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import { normalizeAssistantReply } from '../src/lib/assistantReplyFormat';
+import { buildClothingAdvice } from '../src/lib/clothingAdvice';
+import { buildGoogleMapsDirectionsUrl } from '../src/lib/googleMapsDirections';
+import type { WeatherData } from '../src/lib/weather';
+
+type TestCase = {
+  name: string;
+  run: () => void;
+};
+
+function weather(overrides: Partial<WeatherData>): WeatherData {
+  return {
+    temp: 20,
+    code: 1,
+    description: 'Clear',
+    isDay: true,
+    ...overrides,
+  };
+}
+
+const tests: TestCase[] = [
+  {
+    name: 'normalizes old Next step headings into ordered Steps',
+    run: () => {
+      const reply = normalizeAssistantReply([
+        'Answer:',
+        'Use the map to find nearby services.',
+        '',
+        'Next step:',
+        'Tap "Map".',
+        'Search "library".',
+      ].join('\n'));
+
+      assert.match(reply, /^Answer:/);
+      assert.match(reply, /\n\nSteps:\nStep 1: Tap "Map"\./);
+      assert.match(reply, /Step 2: Search "library"\./);
+      assert.doesNotMatch(reply, /Next step:/);
+    },
+  },
+  {
+    name: 'removes markdown symbols while preserving quoted button labels',
+    run: () => {
+      const reply = normalizeAssistantReply('**Tap "Map"** to search nearby services.');
+
+      assert.doesNotMatch(reply, /\*/);
+      assert.match(reply, /"Map"/);
+    },
+  },
+  {
+    name: 'drops truncated dangling endings',
+    run: () => {
+      const reply = normalizeAssistantReply([
+        'Answer:',
+        'You can find a cool place nearby.',
+        '',
+        'Steps:',
+        'Step 1: Tap the',
+        'Step 2: Open "Map".',
+      ].join('\n'));
+
+      assert.doesNotMatch(reply, /Tap the/);
+      assert.match(reply, /Step 1: Open "Map"\./);
+    },
+  },
+  {
+    name: 'does not force generic steps into plain error messages',
+    run: () => {
+      const reply = normalizeAssistantReply('AI help is unavailable right now. Please try again in a moment.');
+
+      assert.match(reply, /^Answer:/);
+      assert.doesNotMatch(reply, /Steps:/);
+      assert.doesNotMatch(reply, /Read the answer above/);
+    },
+  },
+  {
+    name: 'keeps ordered steps for app guidance answers',
+    run: () => {
+      const reply = normalizeAssistantReply([
+        'Answer:',
+        'You can use the map in the app to find cool places nearby.',
+        '',
+        'Steps:',
+        'Tap "Map".',
+        'Search "Cooling center".',
+        'Tap a place to check details.',
+      ].join('\n'));
+
+      assert.match(reply, /Steps:\nStep 1: Tap "Map"\./);
+      assert.match(reply, /Step 2: Search "Cooling center"\./);
+      assert.match(reply, /Step 3: Tap a place to check details\./);
+    },
+  },
+  {
+    name: 'suggests a warm outer layer at 12 degrees',
+    run: () => {
+      const advice = buildClothingAdvice(weather({ temp: 12, code: 2, description: 'Partly cloudy' }));
+      const text = [advice.headline, advice.summary, ...advice.items].join(' ').toLowerCase();
+
+      assert.equal(advice.level, 'cold');
+      assert.match(text, /warm/);
+      assert.match(text, /jacket|fleece/);
+      assert.match(text, /long/);
+    },
+  },
+  {
+    name: 'adds rain protection and non-slip shoes for rainy weather',
+    run: () => {
+      const advice = buildClothingAdvice(weather({ temp: 18, code: 61, description: 'Rain' }));
+      const text = [...advice.items, ...advice.protection, ...advice.tips].join(' ').toLowerCase();
+
+      assert.match(text, /umbrella|waterproof/);
+      assert.match(text, /non-slip/);
+      assert.match(text, /wet|slippery/);
+    },
+  },
+  {
+    name: 'adds loose clothing and sun protection for hot weather',
+    run: () => {
+      const advice = buildClothingAdvice(weather({ temp: 31, code: 0, description: 'Clear' }));
+      const text = [advice.headline, advice.summary, ...advice.items, ...advice.protection, ...advice.tips].join(' ').toLowerCase();
+
+      assert.equal(advice.level, 'hot');
+      assert.match(text, /loose/);
+      assert.match(text, /hat/);
+      assert.match(text, /sunscreen/);
+      assert.match(text, /heat|hot|avoid long outdoor/);
+    },
+  },
+  {
+    name: 'builds a Google Maps directions URL with destination only',
+    run: () => {
+      const url = new URL(buildGoogleMapsDirectionsUrl({
+        destination: [-37.8136, 144.9631],
+      }));
+
+      assert.equal(url.origin, 'https://www.google.com');
+      assert.equal(url.pathname, '/maps/dir/');
+      assert.equal(url.searchParams.get('api'), '1');
+      assert.equal(url.searchParams.get('destination'), '-37.8136,144.9631');
+      assert.equal(url.searchParams.has('origin'), false);
+    },
+  },
+  {
+    name: 'builds a Google Maps directions URL with origin and destination',
+    run: () => {
+      const url = new URL(buildGoogleMapsDirectionsUrl({
+        origin: [-37.9, 145.1],
+        destination: [-37.8136, 144.9631],
+      }));
+
+      assert.equal(url.searchParams.get('origin'), '-37.9,145.1');
+      assert.equal(url.searchParams.get('destination'), '-37.8136,144.9631');
+    },
+  },
+  {
+    name: 'does not force a Google Maps travel mode',
+    run: () => {
+      const url = new URL(buildGoogleMapsDirectionsUrl({
+        origin: [-37.9, 145.1],
+        destination: [-37.8136, 144.9631],
+      }));
+
+      assert.equal(url.searchParams.has('travelmode'), false);
+    },
+  },
+];
+
+let failures = 0;
+
+for (const test of tests) {
+  try {
+    test.run();
+    console.log(`PASS ${test.name}`);
+  } catch (error) {
+    failures += 1;
+    console.error(`FAIL ${test.name}`);
+    console.error(error);
+  }
+}
+
+if (failures > 0) {
+  process.exitCode = 1;
+}

@@ -1,7 +1,7 @@
 import { Outlet, NavLink } from 'react-router-dom';
 import { LayoutDashboard, BookOpen, Map, Wrench, Flame, FileText, Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { useAuth } from '../contexts/AuthContext';
+import { useAuth } from '../contexts/useAuth';
 
 const navItems = [
   { to: '/worker', icon: LayoutDashboard, label: 'Dashboard', end: true },

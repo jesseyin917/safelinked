@@ -37,14 +37,19 @@ interface GeminiResponsePayload {
 const DEFAULT_GEMINI_MODEL = 'gemini-3-flash-preview';
 const ASSISTANT_REPLY_FORMAT_INSTRUCTIONS = [
   'Reply in English unless the user clearly asks for another language.',
-  'Use compact plain-text sections only.',
-  'Prefer this template: Answer: one short direct answer. Next step: tap "Button name" or open "Page name". Note: one safety or limitation note when needed.',
-  'You may omit Next step or Note when they are not useful.',
-  'Only use these section headings: Answer:, Next step:, Note:, Places to check:.',
+  'Use compact plain-text sections for older adults who need clear action order.',
+  'For app guidance, use this template: Answer: one short direct answer. Steps: Step 1: first action. Step 2: second action. Step 3: third action. Safety note: one complete safety sentence when needed.',
+  'Only use these section headings: Answer:, Steps:, Safety note:, Places to check:.',
+  'Never output the heading Next step:.',
+  'For app guidance questions, include Steps: with Step 1:, Step 2:, and Step 3: when three useful actions exist.',
+  'Do not add Steps: when no user action is needed.',
+  'Limit steps to 3, and make each step short, concrete, and action-first.',
   'Do not use Markdown, asterisks, bold text, bullet markers, numbered Markdown lists, # headings, backticks, Markdown links, emoji, or decorative formatting.',
   'Use double quotes for app buttons, page names, and clickable text, for example Tap "Map" or Press "Send".',
   'Keep each section to 1 or 2 short sentences. Aim for 45 to 90 words total.',
-  'If steps are needed, use at most 3 short plain-text lines.',
+  'Use Safety note: only for heat, weather, symptoms, urgent danger, or outdoor safety. Do not add Safety note: to ordinary app navigation questions.',
+  'Never end with an incomplete fragment like Tap the or please contact emergency.',
+  'Emergency, heat-risk, dizzy, or unwell guidance must use a complete Safety note: sentence.',
 ].join(' ');
 
 function getGeminiErrorMessage(statusCode: number, payload: GeminiResponsePayload): string {
@@ -67,7 +72,7 @@ function getGeminiErrorMessage(statusCode: number, payload: GeminiResponsePayloa
 
 function getPageContext(pagePath: string): string {
   if (pagePath.startsWith('/senior/map')) {
-    return 'The map page helps older adults search community services, use Near Me, filter categories, and check transport options.';
+    return 'The map page helps older adults search community services, use Near Me, filter categories, and open Google Maps directions for a selected service.';
   }
 
   if (pagePath.startsWith('/senior/help')) {
@@ -259,6 +264,19 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), createAiAssistantDevProxy(env)],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            if (id.includes('@supabase')) return 'supabase';
+            if (id.includes('lucide-react')) return 'icons';
+            if (id.includes('react') || id.includes('scheduler')) return 'react-vendor';
+            return undefined;
+          },
+        },
+      },
+    },
     optimizeDeps: {
       exclude: ['lucide-react'],
     },

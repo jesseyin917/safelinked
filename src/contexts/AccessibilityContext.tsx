@@ -1,15 +1,7 @@
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
-import { useAuth } from './AuthContext';
+import { useState, useEffect, type ReactNode } from 'react';
+import { useAuth } from './useAuth';
 import { supabase } from '../lib/supabase';
-
-interface AccessibilityState {
-  fontSize: 'normal' | 'large' | 'xlarge';
-  highContrast: boolean;
-  setFontSize: (size: 'normal' | 'large' | 'xlarge') => void;
-  setHighContrast: (on: boolean) => void;
-}
-
-const AccessibilityContext = createContext<AccessibilityState | null>(null);
+import { AccessibilityContext, type AccessibilityFontSize } from './accessibilityContextCore';
 
 const fontSizeClasses: Record<string, string> = {
   normal: 'text-base',
@@ -19,7 +11,7 @@ const fontSizeClasses: Record<string, string> = {
 
 export function AccessibilityProvider({ children }: { children: ReactNode }) {
   const { profile, user } = useAuth();
-  const [fontSize, setFontSizeState] = useState<'normal' | 'large' | 'xlarge'>('normal');
+  const [fontSize, setFontSizeState] = useState<AccessibilityFontSize>('normal');
   const [highContrast, setHighContrastState] = useState(false);
 
   useEffect(() => {
@@ -40,7 +32,7 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
     }
   }, [fontSize, highContrast]);
 
-  const setFontSize = (size: 'normal' | 'large' | 'xlarge') => {
+  const setFontSize = (size: AccessibilityFontSize) => {
     setFontSizeState(size);
     if (user) {
       supabase.from('user_profiles').update({ font_size: size }).eq('id', user.id).then(() => {});
@@ -59,10 +51,4 @@ export function AccessibilityProvider({ children }: { children: ReactNode }) {
       {children}
     </AccessibilityContext.Provider>
   );
-}
-
-export function useAccessibility() {
-  const ctx = useContext(AccessibilityContext);
-  if (!ctx) throw new Error('useAccessibility must be used within AccessibilityProvider');
-  return ctx;
 }

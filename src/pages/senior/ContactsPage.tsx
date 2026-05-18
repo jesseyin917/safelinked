@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Phone, Plus, Star, Pencil, Trash2, UserPlus } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 import { supabase } from '../../lib/supabase';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';

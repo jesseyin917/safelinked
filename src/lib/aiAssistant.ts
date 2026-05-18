@@ -15,21 +15,21 @@ interface AssistantRequest {
 }
 
 function getFriendlyErrorMessage(message: string): string {
-  if (!message) return normalizeAssistantReply('AI help is unavailable right now. Please try again in a moment.');
+  if (!message) return 'AI help is unavailable right now. Please try again in a moment.';
 
   if (message.includes('not configured')) {
-    return normalizeAssistantReply('AI help is not configured yet.');
+    return 'AI help is not configured yet.';
   }
 
-  return normalizeAssistantReply(message);
+  return message;
 }
 
 function getFetchErrorMessage(): string {
   if (import.meta.env.DEV) {
-    return normalizeAssistantReply('AI help server is not reachable. Restart npm run dev so the local AI proxy can load your .env settings.');
+    return 'AI help server is not reachable. Restart npm run dev so the local AI proxy can load your .env settings.';
   }
 
-  return normalizeAssistantReply('AI help is unavailable right now. Please try again in a moment.');
+  return 'AI help is unavailable right now. Please try again in a moment.';
 }
 
 export async function fetchAssistantReply({

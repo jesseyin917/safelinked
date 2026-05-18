@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity, Map, HelpCircle, Dumbbell, ArrowRight, Shirt,
-  Sun, Moon, CloudRain, CloudSnow, Cloud, AlertTriangle, BarChart3, CloudSun, MapPin
+  Sun, Moon, CloudRain, CloudSnow, Cloud, AlertTriangle, MapPin
 } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
+import { useAuth } from '../../contexts/useAuth';
 import Card from '../../components/ui/Card';
 import { buildClothingAdvice, type ClothingAdvice } from '../../lib/clothingAdvice';
 import { buildHeatAdvisory, fetchCurrentWeather, getUserCoordinatesOrFallback, type WeatherData } from '../../lib/weather';
@@ -23,19 +23,19 @@ const featureHighlights = [
     description: 'Find nearby health, food, housing, transport, library, and community support services.',
   },
   {
-    icon: CloudSun,
-    title: 'Weather & Heat Safety',
-    description: 'Check local weather guidance and discover cooler indoor places during hot conditions.',
+    icon: Shirt,
+    title: 'Weather & Clothing Safety',
+    description: 'Check local weather and see practical clothing advice before going outside.',
   },
   {
-    icon: Activity,
-    title: 'Wellbeing Activities',
-    description: 'Access gentle exercise resources and entertainment options designed for older adults.',
+    icon: CloudSnow,
+    title: 'Cool Indoor Places',
+    description: 'Find cooler indoor places when hot weather makes outdoor trips uncomfortable.',
   },
   {
-    icon: BarChart3,
-    title: 'Population Insights',
-    description: 'Explore ageing population trends that help explain community support needs.',
+    icon: HelpCircle,
+    title: 'Step-by-step Help',
+    description: 'Get short guides for using SafeConnect features with clear actions.',
   },
 ];
 
