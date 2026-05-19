@@ -171,6 +171,30 @@ export default function DashboardPage() {
         </p>
       </div>
 
+      <Card className="border-teal-100 bg-teal-50/40">
+        <div className="grid gap-6 lg:grid-cols-[1.1fr_1.6fr] lg:items-start">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900">About SafeConnect</h2>
+            <p className="mt-3 text-sm leading-6 text-gray-600">
+              SafeConnect helps older adults find nearby services, plan visits, respond to weather risks,
+              and access practical wellbeing resources in one calm digital experience.
+            </p>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            {featureHighlights.map(feature => (
+              <div key={feature.title} className="rounded-2xl border border-white/80 bg-white p-4 shadow-sm">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                  <feature.icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-3 text-sm font-semibold text-gray-900">{feature.title}</h3>
+                <p className="mt-2 text-sm leading-6 text-gray-600">{feature.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Card>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {severeWeather && (
           <Card className="md:col-span-2 border-amber-300 bg-amber-50">
@@ -305,30 +329,6 @@ export default function DashboardPage() {
           </Link>
         ))}
       </div>
-
-      <Card className="border-teal-100 bg-teal-50/40">
-        <div className="grid gap-6 lg:grid-cols-[1.1fr_1.6fr] lg:items-start">
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900">About SafeConnect</h2>
-            <p className="mt-3 text-sm leading-6 text-gray-600">
-              SafeConnect helps older adults find nearby services, plan visits, respond to weather risks,
-              and access practical wellbeing resources in one calm digital experience.
-            </p>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {featureHighlights.map(feature => (
-              <div key={feature.title} className="rounded-2xl border border-white/80 bg-white p-4 shadow-sm">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                  <feature.icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-3 text-sm font-semibold text-gray-900">{feature.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-gray-600">{feature.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </Card>
 
       <section className="rounded-2xl border border-emerald-100 bg-white p-6 shadow-sm md:p-8">
         <div>
