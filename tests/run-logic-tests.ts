@@ -3,6 +3,7 @@ import { normalizeAssistantReply } from '../src/lib/assistantReplyFormat';
 import { buildAssistantGuidanceReply } from '../src/lib/assistantGuidance';
 import { buildClothingAdvice } from '../src/lib/clothingAdvice';
 import { buildGoogleMapsDirectionsUrl } from '../src/lib/googleMapsDirections';
+import { findHelpKnowledgeMatches } from '../src/lib/helpKnowledge';
 import type { WeatherData } from '../src/lib/weather';
 
 type TestCase = {
@@ -188,6 +189,26 @@ const tests: TestCase[] = [
       assert.match(reply, /"Transport options"/);
       assert.match(reply, /"Open in Google Maps"/);
       assert.doesNotMatch(reply, /travelmode/);
+    },
+  },
+  {
+    name: 'finds SafeLinked free-use help documentation',
+    run: () => {
+      const matches = findHelpKnowledgeMatches('Is SafeLinked free to use?');
+      const text = matches.map(match => `${match.title} ${match.content}`).join(' ');
+
+      assert.match(text, /free platform/i);
+      assert.match(text, /older adults/i);
+    },
+  },
+  {
+    name: 'finds glossary help for capacity available',
+    run: () => {
+      const matches = findHelpKnowledgeMatches('What does capacity available mean?');
+      const text = matches.map(match => `${match.title} ${match.content}`).join(' ');
+
+      assert.match(text, /Capacity available/i);
+      assert.match(text, /space for more visitors/i);
     },
   },
   {

@@ -17,6 +17,11 @@ interface AssistantServiceMatch {
   description: string;
 }
 
+interface AssistantHelpKnowledgeMatch {
+  title: string;
+  content: string;
+}
+
 interface GeminiResponsePart {
   text?: string;
 }
@@ -107,6 +112,16 @@ function buildServiceContext(serviceMatches: AssistantServiceMatch[]): string {
     .join('\n');
 }
 
+function buildHelpKnowledgeContext(helpKnowledge: AssistantHelpKnowledgeMatch[]): string {
+  if (helpKnowledge.length === 0) {
+    return 'No closely matched SafeLinked help documentation was found for this question.';
+  }
+
+  return helpKnowledge
+    .map((entry, index) => `${index + 1}. ${entry.title}: ${entry.content}`)
+    .join('\n');
+}
+
 function getTextFromGeminiResponse(payload: GeminiResponsePayload): string {
   const parts = payload?.candidates?.[0]?.content?.parts;
   if (!Array.isArray(parts)) return '';
@@ -173,6 +188,9 @@ function createAiAssistantDevProxy(env: Record<string, string>): Plugin {
           const serviceMatches = Array.isArray(body.serviceMatches)
             ? (body.serviceMatches as AssistantServiceMatch[]).slice(0, 8)
             : [];
+          const helpKnowledge = Array.isArray(body.helpKnowledge)
+            ? (body.helpKnowledge as AssistantHelpKnowledgeMatch[]).slice(0, 6)
+            : [];
 
           if (!message) {
             sendJson(res, 400, { error: 'Please enter a question first.' });
@@ -194,6 +212,7 @@ function createAiAssistantDevProxy(env: Record<string, string>): Plugin {
                   text: [
                     `Current page: ${pagePath}`,
                     `Page context: ${getPageContext(pagePath)}`,
+                    `SafeLinked help documentation:\n${buildHelpKnowledgeContext(helpKnowledge)}`,
                     `Relevant public services:\n${buildServiceContext(serviceMatches)}`,
                     `User question: ${message}`,
                   ].join('\n\n'),
@@ -219,6 +238,7 @@ function createAiAssistantDevProxy(env: Record<string, string>): Plugin {
                         'Keep answers short, calm, and practical.',
                         'Use simple language and short steps.',
                         'You may help with app usage, map search, public service information, and transport guidance inside SafeLinked.',
+                        'Use the SafeLinked help documentation as the source of truth for questions about SafeLinked features, navigation, privacy, safety, weather guidance, exercise resources, and common technical help.',
                         'Use only the public service context provided in the prompt when naming services.',
                         ASSISTANT_REPLY_FORMAT_INSTRUCTIONS,
                         'Do not claim to see private contacts, medications, profiles, or any hidden data.',

@@ -2,6 +2,7 @@ import { supabaseAnonKey, supabaseUrl } from './supabase';
 import type { AssistantServiceMatch } from './assistantContext';
 import { normalizeAssistantReply } from './assistantReplyFormat';
 import { buildAssistantGuidanceReply } from './assistantGuidance';
+import { findHelpKnowledgeMatches, type HelpKnowledgeMatch } from './helpKnowledge';
 
 export interface AssistantChatMessage {
   role: 'user' | 'assistant';
@@ -13,6 +14,14 @@ interface AssistantRequest {
   history: AssistantChatMessage[];
   pagePath: string;
   serviceMatches: AssistantServiceMatch[];
+}
+
+interface AssistantPayload {
+  message: string;
+  history: AssistantChatMessage[];
+  pagePath: string;
+  serviceMatches: AssistantServiceMatch[];
+  helpKnowledge: HelpKnowledgeMatch[];
 }
 
 function getFriendlyErrorMessage(message: string): string {
@@ -65,15 +74,18 @@ export async function fetchAssistantReply({
   let response: Response;
 
   try {
+    const payload: AssistantPayload = {
+      message,
+      history,
+      pagePath,
+      serviceMatches,
+      helpKnowledge: findHelpKnowledgeMatches(message),
+    };
+
     response = await fetch(endpoint, {
       method: 'POST',
       headers,
-      body: JSON.stringify({
-        message,
-        history,
-        pagePath,
-        serviceMatches,
-      }),
+      body: JSON.stringify(payload),
     });
   } catch {
     throw new Error(getFetchErrorMessage());

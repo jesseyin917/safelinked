@@ -68,11 +68,11 @@ const PAGE_HINTS = [
   },
   {
     test: (pagePath: string) => pagePath.startsWith('/senior/help'),
-    hint: 'Help gives short guides for common tasks in SafeLinked.',
+    hint: 'Help gives SafeLinked guides, common questions, privacy notes, and glossary terms.',
     prompts: [
-      'How do I use the community map?',
+      'What is SafeLinked?',
       'Where do I find help guides?',
-      'How do I change text size?',
+      'Is SafeLinked free to use?',
     ],
   },
   {
