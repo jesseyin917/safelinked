@@ -121,6 +121,9 @@ export default function AIAssistantFloatingButton() {
               <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
                 <Sparkles className="h-4 w-4 text-teal-600" />
                 SafeLinked Help
+                <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700">
+                  AI replies
+                </span>
               </div>
               <p className="mt-1 text-xs leading-5 text-gray-500">{pageHint}</p>
             </div>
