@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Activity, Map, HelpCircle, Dumbbell, ArrowRight, Shirt,
-  Sun, Moon, CloudRain, CloudSnow, Cloud, AlertTriangle, MapPin
+  Sun, Moon, CloudRain, CloudSnow, Cloud, AlertTriangle, MapPin, Type
 } from 'lucide-react';
 import { useAuth } from '../../contexts/useAuth';
+import { useAccessibility } from '../../contexts/useAccessibility';
+import type { AccessibilityFontSize } from '../../contexts/accessibilityContextCore';
 import Card from '../../components/ui/Card';
 import { buildClothingAdvice, type ClothingAdvice } from '../../lib/clothingAdvice';
 import { buildHeatAdvisory, fetchCurrentWeather, getUserCoordinatesOrFallback, type WeatherData } from '../../lib/weather';
@@ -105,6 +107,12 @@ const extremeHeatStats = [
   },
 ];
 
+const fontSizeOptions: Array<{ value: AccessibilityFontSize; label: string; previewClass: string }> = [
+  { value: 'normal', label: 'Normal', previewClass: 'text-sm' },
+  { value: 'large', label: 'Large', previewClass: 'text-base' },
+  { value: 'xlarge', label: 'Extra Large', previewClass: 'text-lg' },
+];
+
 function getWeatherIcon(code: number, isDay: boolean) {
   if (code <= 1) {
     return isDay
@@ -119,6 +127,7 @@ function getWeatherIcon(code: number, isDay: boolean) {
 
 export default function DashboardPage() {
   const { profile } = useAuth();
+  const { fontSize, setFontSize } = useAccessibility();
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [usedWeatherFallback, setUsedWeatherFallback] = useState(false);
 
@@ -162,13 +171,49 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
-          {greeting}, {profile?.name || 'there'}
-        </h1>
-        <p className="text-gray-500 mt-1">
-          {new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}
-        </p>
+      <div className="grid gap-4 lg:grid-cols-[1fr_auto] lg:items-start">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold text-gray-900">
+            {greeting}, {profile?.name || 'there'}
+          </h1>
+          <p className="text-gray-500 mt-1">
+            {new Date().toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' })}
+          </p>
+        </div>
+
+        <Card padding="sm" className="lg:w-[25rem]">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+              <Type className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-sm font-semibold text-gray-900">Text size</h2>
+              <p className="mt-1 text-xs leading-5 text-gray-500">Adjust the whole website text size.</p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-3 gap-2">
+            {fontSizeOptions.map(option => {
+              const selected = fontSize === option.value;
+
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setFontSize(option.value)}
+                  aria-pressed={selected}
+                  className={`flex min-h-12 items-center justify-center rounded-xl border px-2 text-center font-semibold transition-colors ${
+                    selected
+                      ? 'border-teal-500 bg-teal-50 text-teal-700'
+                      : 'border-gray-200 bg-white text-gray-600 hover:border-teal-200 hover:text-teal-700'
+                  }`}
+                >
+                  <span className={`${option.previewClass} leading-tight`}>{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </Card>
       </div>
 
       <Card className="border-teal-100 bg-teal-50/40">
