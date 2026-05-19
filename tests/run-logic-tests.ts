@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { normalizeAssistantReply } from '../src/lib/assistantReplyFormat';
+import { buildAssistantGuidanceReply } from '../src/lib/assistantGuidance';
 import { buildClothingAdvice } from '../src/lib/clothingAdvice';
 import { buildGoogleMapsDirectionsUrl } from '../src/lib/googleMapsDirections';
 import type { WeatherData } from '../src/lib/weather';
@@ -109,6 +110,84 @@ const tests: TestCase[] = [
       assert.doesNotMatch(reply, /Step 3: 2/);
       assert.match(reply, /Step 1: Tap "Map"\./);
       assert.match(reply, /Step 2: Use filters to narrow the results\./);
+    },
+  },
+  {
+    name: 'drops weak non-action step fragments',
+    run: () => {
+      const reply = normalizeAssistantReply([
+        'Answer:',
+        'You can find help guides in SafeConnect.',
+        '',
+        'Steps:',
+        'Step 1: to find guides:',
+        'Step 2: Tap "Help".',
+      ].join('\n'));
+
+      assert.doesNotMatch(reply, /to find guides/);
+      assert.match(reply, /Step 1: Tap "Help"\./);
+    },
+  },
+  {
+    name: 'returns navigation-first guidance for help guides on the help page',
+    run: () => {
+      const rawReply = buildAssistantGuidanceReply('Where do I find help guides?', '/senior/help');
+      assert.equal(typeof rawReply, 'string');
+
+      const reply = normalizeAssistantReply(rawReply);
+      assert.match(reply, /"Home"/);
+      assert.match(reply, /"How to Use"/);
+      assert.match(reply, /"Help"/);
+      assert.match(reply, /"Step-by-Step Guides"/);
+      assert.doesNotMatch(reply, /You are on the Help page right now/);
+    },
+  },
+  {
+    name: 'returns the same help guide path from the home page',
+    run: () => {
+      const rawReply = buildAssistantGuidanceReply('Where do I find help guides?', '/senior');
+      assert.equal(typeof rawReply, 'string');
+
+      const reply = normalizeAssistantReply(rawReply);
+      assert.match(reply, /"How to Use"/);
+      assert.match(reply, /"Help"/);
+      assert.match(reply, /"Step-by-Step Guides"/);
+    },
+  },
+  {
+    name: 'returns map guidance for community map questions',
+    run: () => {
+      const rawReply = buildAssistantGuidanceReply('How do I use the community map?', '/senior/help');
+      assert.equal(typeof rawReply, 'string');
+
+      const reply = normalizeAssistantReply(rawReply);
+      assert.match(reply, /"Map"/);
+      assert.match(reply, /"Nearby Services"/);
+      assert.match(reply, /transport options/i);
+    },
+  },
+  {
+    name: 'returns air-conditioned indoor guidance for cool place questions',
+    run: () => {
+      const rawReply = buildAssistantGuidanceReply('how can i find air conditioned place', '/senior');
+      assert.equal(typeof rawReply, 'string');
+
+      const reply = normalizeAssistantReply(rawReply);
+      assert.match(reply, /"Air-conditioned indoor"/);
+      assert.match(reply, /"Directions"/);
+      assert.match(reply, /Safety note:/);
+    },
+  },
+  {
+    name: 'returns Google Maps transport guidance',
+    run: () => {
+      const rawReply = buildAssistantGuidanceReply('How do I open Google Maps directions?', '/senior/map');
+      assert.equal(typeof rawReply, 'string');
+
+      const reply = normalizeAssistantReply(rawReply);
+      assert.match(reply, /"Transport options"/);
+      assert.match(reply, /"Open in Google Maps"/);
+      assert.doesNotMatch(reply, /travelmode/);
     },
   },
   {

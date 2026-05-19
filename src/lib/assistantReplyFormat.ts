@@ -1,11 +1,12 @@
 const GENERIC_ASSISTANT_ERROR = 'AI help is unavailable right now. Please try again in a moment.';
 const FALLBACK_ANSWER = 'Here are the steps to follow.';
-const ACTION_LINE_PATTERN = /^(Tap|Open|Press|Choose|Select|Click|Use|Enter|Type|Search|Ask|Call|Check|Go to|See|Find|Look|Read)\b/i;
+const ACTION_LINE_PATTERN = /^(Tap|Open|Press|Choose|Select|Click|Use|Enter|Type|Search|Ask|Call|Check|Go to|See|Find|Look|Read|Allow|Turn|Review|Pick)\b/i;
 const SAFETY_LINE_PATTERN = /\b(emergency|urgent|danger|unsafe|dizzy|unwell|heat|too hot|very cold)\b/i;
 const INCOMPLETE_ENDING_PATTERN = /\b(?:the|a|an|to|for|with|and|or|on|in|at|by|of|this|that)\.?$/i;
 const TRUNCATED_EMERGENCY_PATTERN = /(?:,\s*)?(?:please\s+)?contact emergency$/i;
 const HEADING_PATTERN = /^(Answer|Steps?|Next steps?|Next step|Safety note|Note|Places to check):?\s*(.*)$/i;
 const STANDALONE_STEP_NUMBER_PATTERN = /^\d+\.?$/;
+const WEAK_STEP_FRAGMENT_PATTERN = /^(?:to\s+\w+|for\s+\w+|and\b|or\b|then\b|because\b|so\b|the\b|a\b|an\b)/i;
 
 type ReplySection = 'answer' | 'steps' | 'safety' | 'places';
 
@@ -89,6 +90,7 @@ function stripStepPrefix(line: string): string {
   return line
     .replace(/^Step\s*\d+\s*[:.)-]\s*/i, '')
     .replace(/^\d+\s*[:.)-]\s*/, '')
+    .replace(/^(?:first|then|next|finally),?\s*/i, '')
     .trim();
 }
 
@@ -148,12 +150,41 @@ function cleanAnswer(lines: string[], hasSteps: boolean): string {
 function formatSteps(lines: string[]): string[] {
   return cleanSectionLines(lines)
     .map(stripStepPrefix)
-    .filter(line => line && !STANDALONE_STEP_NUMBER_PATTERN.test(line))
+    .filter(line =>
+      line
+      && !STANDALONE_STEP_NUMBER_PATTERN.test(line)
+      && !WEAK_STEP_FRAGMENT_PATTERN.test(line)
+      && ACTION_LINE_PATTERN.test(line)
+    )
     .slice(0, 3)
     .map((line, index) => `Step ${index + 1}: ${line}`);
 }
 
 function buildFallbackSteps(answer: string): string[] {
+  if (/\b(help guides?|how to use|step-by-step guides?|tutorials?)\b/i.test(answer)) {
+    return [
+      'Step 1: Tap "Home" if you are not already there.',
+      'Step 2: Tap "How to Use" on the home page, or tap "Help" in the navigation bar.',
+      'Step 3: Open a guide under "Step-by-Step Guides".',
+    ];
+  }
+
+  if (/\b(google maps|transport options|directions|route)\b/i.test(answer)) {
+    return [
+      'Step 1: Tap "Map" and choose a service.',
+      'Step 2: Tap "Transport options" in the service details.',
+      'Step 3: Tap "Open in Google Maps" to compare travel options.',
+    ];
+  }
+
+  if (/\b(clothing advice|what to wear|wear before you leave)\b/i.test(answer)) {
+    return [
+      'Step 1: Tap "Home" if you are not already there.',
+      'Step 2: Tap "Clothing Advice" on the home page.',
+      'Step 3: Read "Wear before you leave" before choosing your clothes.',
+    ];
+  }
+
   if (/\b(air-conditioned|air conditioned|cooling|cool place|cool places|library)\b/i.test(answer)) {
     return [
       'Step 1: Tap "Air-conditioned indoor" if you see it.',

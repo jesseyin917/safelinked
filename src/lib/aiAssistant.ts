@@ -1,6 +1,7 @@
 import { supabaseAnonKey, supabaseUrl } from './supabase';
 import type { AssistantServiceMatch } from './assistantContext';
 import { normalizeAssistantReply } from './assistantReplyFormat';
+import { buildAssistantGuidanceReply } from './assistantGuidance';
 
 export interface AssistantChatMessage {
   role: 'user' | 'assistant';
@@ -38,6 +39,11 @@ export async function fetchAssistantReply({
   pagePath,
   serviceMatches,
 }: AssistantRequest): Promise<string> {
+  const localGuidance = buildAssistantGuidanceReply(message, pagePath);
+  if (localGuidance) {
+    return normalizeAssistantReply(localGuidance);
+  }
+
   const useLocalDevProxy = import.meta.env.DEV;
 
   if (!useLocalDevProxy && (!supabaseUrl || !supabaseAnonKey)) {
