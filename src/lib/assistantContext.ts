@@ -68,7 +68,7 @@ const PAGE_HINTS = [
   },
   {
     test: (pagePath: string) => pagePath.startsWith('/senior/help'),
-    hint: 'Help gives short guides for common tasks in SafeConnect.',
+    hint: 'Help gives short guides for common tasks in SafeLinked.',
     prompts: [
       'How do I use the community map?',
       'Where do I find help guides?',
@@ -80,7 +80,7 @@ const PAGE_HINTS = [
     hint: 'Contacts stores trusted people you may want to call quickly.',
     prompts: [
       'How do I open emergency contacts?',
-      'How do I call someone from SafeConnect?',
+      'How do I call someone from SafeLinked?',
       'Where do I find trusted contacts?',
     ],
   },

@@ -20,7 +20,7 @@ export default function WorkerLayout() {
     <div className="min-h-screen bg-gray-50 flex">
       <aside className="hidden md:flex md:flex-col w-64 bg-white border-r border-gray-200 fixed h-full z-30">
         <div className="p-6 border-b border-gray-100">
-          <h1 className="text-xl font-bold text-sky-700">SafeConnect</h1>
+          <h1 className="text-xl font-bold text-sky-700">SafeLinked</h1>
           <p className="text-xs text-gray-500 mt-1">Worker Portal</p>
         </div>
         <nav className="flex-1 p-4 space-y-1">
@@ -48,7 +48,7 @@ export default function WorkerLayout() {
       </aside>
 
       <header className="md:hidden fixed top-0 left-0 right-0 bg-white border-b border-gray-200 flex items-center justify-between px-4 py-3 z-40">
-        <h1 className="text-lg font-bold text-sky-700">SafeConnect</h1>
+        <h1 className="text-lg font-bold text-sky-700">SafeLinked</h1>
         <button
           onClick={() => setDrawerOpen(!drawerOpen)}
           className="p-2 rounded-xl hover:bg-gray-100 transition-colors"

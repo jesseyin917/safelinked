@@ -21,7 +21,7 @@ export default function SeniorLayout() {
     <div className="min-h-screen bg-gray-50 flex flex-col">
       <header className="bg-white border-b border-gray-200 px-4 py-3 hidden md:flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-4 lg:gap-8">
-          <h1 className="shrink-0 text-xl font-bold text-teal-700">SafeConnect</h1>
+          <h1 className="shrink-0 text-xl font-bold text-teal-700">SafeLinked</h1>
           <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
             {navItems.map(item => (
               <NavLink

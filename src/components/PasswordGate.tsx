@@ -76,7 +76,7 @@ export default function PasswordGate({ children }: PasswordGateProps) {
             <LockKeyhole className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">SafeConnect</h1>
+            <h1 className="text-2xl font-bold text-gray-900">SafeLinked</h1>
             <p className="mt-1 text-sm leading-6 text-gray-500">
               This project website is password protected for course review.
             </p>

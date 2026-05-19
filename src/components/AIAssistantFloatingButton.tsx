@@ -17,7 +17,7 @@ interface ChatMessage extends AssistantChatMessage {
 const INITIAL_MESSAGE: ChatMessage = {
   id: 'assistant-welcome',
   role: 'assistant',
-  content: 'Answer:\nI can help you use SafeConnect one step at a time.\n\nSteps:\nStep 1: Ask what you want to do.\nStep 2: Tap a suggested question if it matches your need.\nStep 3: Follow the steps I give you.',
+  content: 'Answer:\nI can help you use SafeLinked one step at a time.\n\nSteps:\nStep 1: Ask what you want to do.\nStep 2: Tap a suggested question if it matches your need.\nStep 3: Follow the steps I give you.',
 };
 
 function buildMessageId(prefix: string) {
@@ -120,7 +120,7 @@ export default function AIAssistantFloatingButton() {
             <div className="min-w-0">
               <div className="flex items-center gap-2 text-sm font-semibold text-gray-900">
                 <Sparkles className="h-4 w-4 text-teal-600" />
-                SafeConnect Help
+                SafeLinked Help
               </div>
               <p className="mt-1 text-xs leading-5 text-gray-500">{pageHint}</p>
             </div>
@@ -189,7 +189,7 @@ export default function AIAssistantFloatingButton() {
 
           <form onSubmit={handleSubmit} className="shrink-0 border-t border-gray-100 bg-white p-3">
             <label htmlFor="assistant-message" className="sr-only">
-              Ask SafeConnect help
+              Ask SafeLinked help
             </label>
             <div className="rounded-lg border border-gray-200 bg-white focus-within:border-teal-400 focus-within:ring-2 focus-within:ring-teal-100">
               <textarea

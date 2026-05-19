@@ -35,7 +35,7 @@ const featureHighlights = [
   {
     icon: HelpCircle,
     title: 'Step-by-step Help',
-    description: 'Get short guides for using SafeConnect features with clear actions.',
+    description: 'Get short guides for using SafeLinked features with clear actions.',
   },
 ];
 
@@ -174,9 +174,9 @@ export default function DashboardPage() {
       <Card className="border-teal-100 bg-teal-50/40">
         <div className="grid gap-6 lg:grid-cols-[1.1fr_1.6fr] lg:items-start">
           <div>
-            <h2 className="text-xl font-semibold text-gray-900">About SafeConnect</h2>
+            <h2 className="text-xl font-semibold text-gray-900">About SafeLinked</h2>
             <p className="mt-3 text-sm leading-6 text-gray-600">
-              SafeConnect helps older adults find nearby services, plan visits, respond to weather risks,
+              SafeLinked helps older adults find nearby services, plan visits, respond to weather risks,
               and access practical wellbeing resources in one calm digital experience.
             </p>
           </div>

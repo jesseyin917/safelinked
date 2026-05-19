@@ -41,7 +41,7 @@ export default function LoginPage() {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-teal-600 rounded-2xl mb-4">
             <Shield className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-gray-900">SafeConnect</h1>
+          <h1 className="text-3xl font-bold text-gray-900">SafeLinked</h1>
           <p className="text-gray-500 mt-2 flex items-center justify-center gap-1">
             <Heart className="w-4 h-4 text-teal-600" />
             Community support for seniors

@@ -42,7 +42,7 @@ export default function RegisterPage() {
             <Shield className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-3xl font-bold text-gray-900">Create Account</h1>
-          <p className="text-gray-500 mt-2">Join SafeConnect today</p>
+          <p className="text-gray-500 mt-2">Join SafeLinked today</p>
         </div>
 
         <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-8">

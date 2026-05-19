@@ -34,7 +34,7 @@ export default function EntertainmentPage() {
         <p className="text-sm font-medium uppercase tracking-[0.18em] text-teal-700">Entertainment</p>
         <h1 className="mt-2 text-3xl font-bold text-gray-900">Take a quiet break in one place.</h1>
         <p className="mt-3 text-base leading-7 text-gray-600">
-          Watch public YouTube short videos or switch to a simple runner game without leaving SafeConnect.
+          Watch public YouTube short videos or switch to a simple runner game without leaving SafeLinked.
         </p>
       </div>
 

@@ -117,7 +117,7 @@ const tests: TestCase[] = [
     run: () => {
       const reply = normalizeAssistantReply([
         'Answer:',
-        'You can find help guides in SafeConnect.',
+        'You can find help guides in SafeLinked.',
         '',
         'Steps:',
         'Step 1: to find guides:',

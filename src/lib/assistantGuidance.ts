@@ -155,7 +155,7 @@ export function buildAssistantGuidanceReply(message: string, pagePath = '/senior
 
   if (isGoogleMapsDirectionsQuestion(question)) {
     return formatGuidanceReply({
-      answer: 'You can open Google Maps from a selected service in SafeConnect.',
+      answer: 'You can open Google Maps from a selected service in SafeLinked.',
       steps: [
         'Tap "Map" and choose a service.',
         'Tap "Transport options" in the service details.',

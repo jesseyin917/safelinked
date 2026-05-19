@@ -80,7 +80,7 @@ function getPageContext(pagePath: string): string {
   }
 
   if (pagePath.startsWith('/senior/help')) {
-    return 'The help page offers short step-by-step guides for common tasks inside SafeConnect.';
+    return 'The help page offers short step-by-step guides for common tasks inside SafeLinked.';
   }
 
   if (pagePath.startsWith('/senior/clothing-advice')) {
@@ -215,10 +215,10 @@ function createAiAssistantDevProxy(env: Record<string, string>): Plugin {
                   parts: [
                     {
                       text: [
-                        'You are SafeConnect Help, a gentle assistant for older adults using a community support app.',
+                        'You are SafeLinked Help, a gentle assistant for older adults using a community support app.',
                         'Keep answers short, calm, and practical.',
                         'Use simple language and short steps.',
-                        'You may help with app usage, map search, public service information, and transport guidance inside SafeConnect.',
+                        'You may help with app usage, map search, public service information, and transport guidance inside SafeLinked.',
                         'Use only the public service context provided in the prompt when naming services.',
                         ASSISTANT_REPLY_FORMAT_INSTRUCTIONS,
                         'Do not claim to see private contacts, medications, profiles, or any hidden data.',
