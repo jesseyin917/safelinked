@@ -10,6 +10,23 @@ interface HelpKnowledgeEntry extends HelpKnowledgeMatch {
   keywords: string[];
 }
 
+const HELP_SEARCH_STOP_WORDS = new Set([
+  'and',
+  'are',
+  'can',
+  'find',
+  'for',
+  'how',
+  'page',
+  'see',
+  'show',
+  'shown',
+  'the',
+  'to',
+  'use',
+  'where',
+]);
+
 function makeText(...parts: Array<string | string[] | undefined>): string {
   return parts
     .flatMap(part => Array.isArray(part) ? part : part ? [part] : [])
@@ -48,7 +65,9 @@ const HELP_KNOWLEDGE_ENTRIES: HelpKnowledgeEntry[] = [
 function scoreEntry(question: string, entry: HelpKnowledgeEntry): number {
   const normalizedTitle = normalizeSearchText(entry.title);
   const normalizedKeywords = normalizeSearchText(entry.keywords.join(' '));
-  const terms = question.split(' ').filter(term => term.length >= 3);
+  const terms = question
+    .split(' ')
+    .filter(term => term.length >= 3 && !HELP_SEARCH_STOP_WORDS.has(term));
 
   let score = 0;
 
@@ -56,6 +75,13 @@ function scoreEntry(question: string, entry: HelpKnowledgeEntry): number {
     if (normalizedTitle.includes(term)) score += 4;
     if (normalizedKeywords.includes(term)) score += 1;
   }
+
+  const isExerciseVideoQuestion = /\b(exercise|exercises|workout|workouts)\b/.test(question)
+    && /\b(video|videos|resource|resources|watch|play)\b/.test(question);
+  const isExerciseVideoEntry = /\b(exercise|exercises|workout|workouts)\b/.test(`${normalizedTitle} ${normalizedKeywords}`)
+    && /\b(video|videos|resource|resources|youtube)\b/.test(normalizedKeywords);
+
+  if (isExerciseVideoQuestion && isExerciseVideoEntry) score += 20;
 
   if (normalizedTitle && question.includes(normalizedTitle)) score += 10;
 

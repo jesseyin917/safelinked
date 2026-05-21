@@ -192,6 +192,49 @@ const tests: TestCase[] = [
     },
   },
   {
+    name: 'returns exercise video guidance before calling AI',
+    run: () => {
+      const rawReply = buildAssistantGuidanceReply('how to find the exercise page and shown video', '/senior');
+      assert.equal(typeof rawReply, 'string');
+
+      const reply = normalizeAssistantReply(rawReply);
+      assert.match(reply, /"Exercise"/);
+      assert.match(reply, /"Safety First"/);
+      assert.match(reply, /"Chair Exercises"/);
+      assert.match(reply, /Step 1:/);
+      assert.match(reply, /Step 2:/);
+      assert.match(reply, /Step 3:/);
+      assert.match(reply, /Safety note:/);
+    },
+  },
+  {
+    name: 'replaces malformed exercise answer with complete exercise steps',
+    run: () => {
+      const reply = normalizeAssistantReply([
+        'Answer:',
+        'To find the exercise page and videos, please follow these steps.',
+        '1',
+      ].join('\n'));
+
+      assert.doesNotMatch(reply, /^1$/m);
+      assert.match(reply, /"Exercise"/);
+      assert.match(reply, /"Safety First"/);
+      assert.match(reply, /"Chair Exercises"/);
+      assert.match(reply, /Step 1:/);
+      assert.match(reply, /Step 2:/);
+      assert.match(reply, /Step 3:/);
+    },
+  },
+  {
+    name: 'prioritizes exercise documentation for exercise video questions',
+    run: () => {
+      const matches = findHelpKnowledgeMatches('how to find the exercise page and shown video');
+
+      assert.match(matches[0]?.title ?? '', /Exercise|Use Exercise Resources/i);
+      assert.match(`${matches[0]?.title ?? ''} ${matches[0]?.content ?? ''}`, /Exercise|videos/i);
+    },
+  },
+  {
     name: 'finds SafeLinked free-use help documentation',
     run: () => {
       const matches = findHelpKnowledgeMatches('Is SafeLinked free to use?');

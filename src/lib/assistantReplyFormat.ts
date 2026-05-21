@@ -40,7 +40,7 @@ function normalizeLines(raw: string): string[] {
     .replace(/\r\n?/g, '\n')
     .split('\n')
     .map(cleanLine)
-    .filter(Boolean);
+    .filter(line => Boolean(line) && !STANDALONE_STEP_NUMBER_PATTERN.test(line));
 }
 
 function appendLine(parts: ReplyParts, section: ReplySection, line: string) {
@@ -182,6 +182,14 @@ function buildFallbackSteps(answer: string): string[] {
       'Step 1: Tap "Home" if you are not already there.',
       'Step 2: Tap "Clothing Advice" on the home page.',
       'Step 3: Read "Wear before you leave" before choosing your clothes.',
+    ];
+  }
+
+  if (/\b(exercise page|exercise videos?|exercise resources?|workouts?|chair exercises?|balance exercises?|stretching|walking routine)\b/i.test(answer)) {
+    return [
+      'Step 1: Tap "Exercise" in the navigation bar.',
+      'Step 2: Read "Safety First" before starting.',
+      'Step 3: Choose a category such as "Chair Exercises", or tap the play button on an exercise card.',
     ];
   }
 

@@ -68,6 +68,39 @@ function isClothingAdviceQuestion(question: string): boolean {
   ]);
 }
 
+function isExerciseQuestion(question: string): boolean {
+  const hasExerciseTopic = includesAny(question, [
+    'exercise',
+    'exercises',
+    'workout',
+    'workouts',
+    'chair exercise',
+    'chair exercises',
+    'balance',
+    'stretching',
+    'walking routine',
+    'gentle exercise',
+    'fitness',
+  ]);
+
+  const hasVideoOrNavigationNeed = includesAny(question, [
+    'where',
+    'find',
+    'open',
+    'show',
+    'shown',
+    'see',
+    'use',
+    'page',
+    'video',
+    'videos',
+    'watch',
+    'play',
+  ]);
+
+  return hasExerciseTopic && hasVideoOrNavigationNeed;
+}
+
 function isSettingsQuestion(question: string): boolean {
   return includesAny(question, [
     'settings',
@@ -172,6 +205,18 @@ export function buildAssistantGuidanceReply(message: string, pagePath = '/senior
         'Tap "Clothing Advice" on the home page.',
         'Read "Wear before you leave" before choosing your clothes.',
       ],
+    });
+  }
+
+  if (isExerciseQuestion(question)) {
+    return formatGuidanceReply({
+      answer: 'You can find senior exercise videos on the Exercise page.',
+      steps: [
+        'Tap "Exercise" in the navigation bar.',
+        'Read "Safety First" before starting.',
+        'Choose a category such as "Chair Exercises", or tap the play button on an exercise card.',
+      ],
+      safetyNote: 'Stop exercising if you feel dizzy, in pain, or unwell, and speak with your doctor before starting a new exercise routine.',
     });
   }
 

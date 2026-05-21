@@ -49,6 +49,7 @@ const ASSISTANT_REPLY_FORMAT_INSTRUCTIONS = [
   'Never output the heading Next step:.',
   'Current page is context only. Do not answer only with "you are on this page" unless the user asks what page they are on.',
   'For navigation questions, first name visible UI labels from "Home" or the navigation bar, such as "Help", "How to Use", "Map", "Nearby Services", "Clothing Advice", "Air-conditioned indoor", "Transport options", and "Open in Google Maps".',
+  'For exercise video questions, use real UI labels: Tap "Exercise", read "Safety First", then choose "Chair Exercises" or tap the play button on an exercise card.',
   'For app guidance questions, include Steps: with Step 1:, Step 2:, and Step 3: when three useful actions exist.',
   'Do not add Steps: when no user action is needed.',
   'Never put a step number alone on its own line; each Step line must contain the full action text.',
