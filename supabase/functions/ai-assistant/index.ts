@@ -44,8 +44,8 @@ const DEFAULT_GEMINI_MODEL = 'gemini-3-flash-preview';
 const ASSISTANT_REPLY_FORMAT_INSTRUCTIONS = [
   'Reply in English unless the user clearly asks for another language.',
   'Use compact plain-text sections for older adults who need clear action order.',
-  'For app guidance, use this template: Answer: one short direct answer. Steps: Step 1: first action. Step 2: second action. Step 3: third action. Safety note: one complete safety sentence when needed.',
-  'Only use these section headings: Answer:, Steps:, Safety note:, Places to check:.',
+  'For app guidance, use this template: AI reply: one short direct answer. Steps: Step 1: first action. Step 2: second action. Step 3: third action. Safety note: one complete safety sentence when needed.',
+  'Only use these section headings: AI reply:, Steps:, Safety note:, Places to check:.',
   'Never output the heading Next step:.',
   'Current page is context only. Do not answer only with "you are on this page" unless the user asks what page they are on.',
   'For navigation questions, first name visible UI labels from "Home" or the navigation bar, such as "Help", "How to Use", "Map", "Nearby Services", "Clothing Advice", "Air-conditioned indoor", "Transport options", and "Open in Google Maps".',

@@ -17,7 +17,7 @@ interface ChatMessage extends AssistantChatMessage {
 const INITIAL_MESSAGE: ChatMessage = {
   id: 'assistant-welcome',
   role: 'assistant',
-  content: 'Answer:\nI can help you use SafeLinked one step at a time.\n\nSteps:\nStep 1: Ask what you want to do.\nStep 2: Tap a suggested question if it matches your need.\nStep 3: Follow the steps I give you.',
+  content: 'AI reply:\nI can help you use SafeLinked one step at a time.\n\nSteps:\nStep 1: Ask what you want to do.\nStep 2: Tap a suggested question if it matches your need.\nStep 3: Follow the steps I give you.',
 };
 
 function buildMessageId(prefix: string) {

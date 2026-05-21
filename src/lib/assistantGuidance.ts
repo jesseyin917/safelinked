@@ -18,7 +18,7 @@ function includesAny(question: string, phrases: string[]): boolean {
 
 function formatGuidanceReply(reply: GuidanceReply): string {
   const sections = [
-    `Answer:\n${reply.answer}`,
+    `AI reply:\n${reply.answer}`,
     `Steps:\n${reply.steps.map((step, index) => `Step ${index + 1}: ${step}`).join('\n')}`,
   ];
 

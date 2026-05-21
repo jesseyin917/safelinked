@@ -4,7 +4,7 @@ const ACTION_LINE_PATTERN = /^(Tap|Open|Press|Choose|Select|Click|Use|Enter|Type
 const SAFETY_LINE_PATTERN = /\b(emergency|urgent|danger|unsafe|dizzy|unwell|heat|too hot|very cold)\b/i;
 const INCOMPLETE_ENDING_PATTERN = /\b(?:the|a|an|to|for|with|and|or|on|in|at|by|of|this|that)\.?$/i;
 const TRUNCATED_EMERGENCY_PATTERN = /(?:,\s*)?(?:please\s+)?contact emergency$/i;
-const HEADING_PATTERN = /^(Answer|Steps?|Next steps?|Next step|Safety note|Note|Places to check):?\s*(.*)$/i;
+const HEADING_PATTERN = /^(AI reply|Answer|Steps?|Next steps?|Next step|Safety note|Note|Places to check):?\s*(.*)$/i;
 const STANDALONE_STEP_NUMBER_PATTERN = /^\d+\.?$/;
 const WEAK_STEP_FRAGMENT_PATTERN = /^(?:to\s+\w+|for\s+\w+|and\b|or\b|then\b|because\b|so\b|the\b|a\b|an\b)/i;
 
@@ -238,7 +238,7 @@ export function normalizeAssistantReply(raw: string): string {
   const safety = cleanSectionLines(parts.safety);
   const finalSteps = steps.length > 0 ? steps : buildFallbackSteps(answer);
   const finalSafety = safety.length > 0 ? safety : buildFallbackSafetyNote(answer);
-  const outputSections = [`Answer:\n${answer}`];
+  const outputSections = [`AI reply:\n${answer}`];
 
   if (finalSteps.length > 0) {
     outputSections.push(`Steps:\n${finalSteps.join('\n')}`);

@@ -34,7 +34,7 @@ const tests: TestCase[] = [
         'Search "library".',
       ].join('\n'));
 
-      assert.match(reply, /^Answer:/);
+      assert.match(reply, /^AI reply:/);
       assert.match(reply, /\n\nSteps:\nStep 1: Tap "Map"\./);
       assert.match(reply, /Step 2: Search "library"\./);
       assert.doesNotMatch(reply, /Next step:/);
@@ -70,7 +70,7 @@ const tests: TestCase[] = [
     run: () => {
       const reply = normalizeAssistantReply('AI help is unavailable right now. Please try again in a moment.');
 
-      assert.match(reply, /^Answer:/);
+      assert.match(reply, /^AI reply:/);
       assert.doesNotMatch(reply, /Steps:/);
       assert.doesNotMatch(reply, /Read the answer above/);
     },
