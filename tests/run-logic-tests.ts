@@ -5,6 +5,7 @@ import { buildClothingAdvice } from '../src/lib/clothingAdvice';
 import { buildGoogleMapsDirectionsUrl } from '../src/lib/googleMapsDirections';
 import { findHelpKnowledgeMatches } from '../src/lib/helpKnowledge';
 import { createLocalDataClient } from '../src/lib/localDatabase';
+import { buildEstimatedWalkingRoute } from '../src/lib/transport';
 import type { WeatherData } from '../src/lib/weather';
 
 type TestCase = {
@@ -80,6 +81,19 @@ const tests: TestCase[] = [
       const result = await client.from('medications').select('*');
 
       assert.deepEqual(result.data, [{ id: 'morning', is_active: false }]);
+    },
+  },
+  {
+    name: 'offline walking directions return a useful local estimate without a cloud function',
+    run: () => {
+      const origin: [number, number] = [-37.8136, 144.9631];
+      const destination: [number, number] = [-37.8183, 144.9671];
+      const route = buildEstimatedWalkingRoute(origin, destination);
+
+      assert.equal(route.provider, 'SafeLinked offline estimate');
+      assert.deepEqual(route.path, [origin, destination]);
+      assert.ok(route.distanceMeters > 500);
+      assert.ok(route.durationSeconds > 300);
     },
   },
   {
