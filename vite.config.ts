@@ -288,6 +288,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
   return {
+    base: mode === 'production' ? '/safelinked/' : '/',
     plugins: [react(), createAiAssistantDevProxy(env)],
     build: {
       rollupOptions: {

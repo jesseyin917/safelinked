@@ -2,7 +2,7 @@
 
 SafeLinked is an accessible community-support platform designed to help older adults find nearby services, respond to heat and weather risks, discover safe exercise resources, and get clear step-by-step help. A companion worker portal visualises service coverage and local support gaps.
 
-[Open the live portfolio](https://apexes.codes) · [Browse the senior experience](https://apexes.codes/senior) · [Open the worker portal](https://apexes.codes/worker)
+[Open the live portfolio](https://jesseyin917.github.io/safelinked/) · [Browse the senior experience](https://jesseyin917.github.io/safelinked/senior) · [Open the worker portal](https://jesseyin917.github.io/safelinked/worker)
 
 > Portfolio-ready: the deployed site runs from bundled, read-only seed data and browser storage. It no longer requires the original Supabase project or a live cloud database.
 

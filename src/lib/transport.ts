@@ -50,7 +50,7 @@ export interface TransitLineOption {
   stop: TransitStopOption;
 }
 
-const TRANSIT_INDEX_URL = '/data/vic-transit-index.json';
+const TRANSIT_INDEX_URL = `${import.meta.env?.BASE_URL ?? '/'}data/vic-transit-index.json`;
 export const MAX_WALKING_ROUTE_DISTANCE_KM = 80;
 const TRANSIT_SEARCH_RADIUS_METERS: Record<TransitMode, number> = {
   train: 1200,
