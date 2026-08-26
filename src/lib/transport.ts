@@ -1,4 +1,3 @@
-import { supabaseAnonKey, supabaseUrl } from './supabase';
 import { distanceKm, type Coordinates } from './serviceSearch';
 
 export type TransitMode = 'train' | 'tram' | 'bus';
@@ -70,50 +69,27 @@ export async function fetchWalkingRoute(
   origin: Coordinates,
   destination: Coordinates,
 ): Promise<WalkingRouteResult> {
-  const response = await fetch(`${supabaseUrl}/functions/v1/walking-route`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${supabaseAnonKey}`,
-      apikey: supabaseAnonKey,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ origin, destination }),
-  });
-  const payload = await response.json().catch(() => null) as Partial<WalkingRouteResult> & {
-    error?: unknown;
-    message?: unknown;
-  } | null;
-
-  if (!response.ok) {
-    throw new Error(getFunctionErrorMessage(payload) || 'Walking route is unavailable right now.');
-  }
-
-  const distanceMeters = Number(payload?.distanceMeters);
-  const durationSeconds = Number(payload?.durationSeconds);
-
-  if (
-    !payload
-    || !Array.isArray(payload.path)
-    || payload.path.length < 2
-    || !Number.isFinite(distanceMeters)
-    || !Number.isFinite(durationSeconds)
-  ) {
-    throw new Error('Walking route is unavailable right now.');
-  }
-
-  return {
-    distanceMeters,
-    durationSeconds,
-    path: payload.path,
-    provider: String(payload.provider || 'OpenRouteService'),
-    fetchedAt: String(payload.fetchedAt || new Date().toISOString()),
-  };
+  return buildEstimatedWalkingRoute(origin, destination);
 }
 
-function getFunctionErrorMessage(payload: { error?: unknown; message?: unknown } | null): string | null {
-  if (typeof payload?.error === 'string' && payload.error.trim()) return payload.error;
-  if (typeof payload?.message === 'string' && payload.message.trim()) return payload.message;
-  return null;
+export function buildEstimatedWalkingRoute(
+  origin: Coordinates,
+  destination: Coordinates,
+): WalkingRouteResult {
+  const directDistanceMeters = distanceKm(origin, {
+    latitude: destination[0],
+    longitude: destination[1],
+  }) * 1000;
+  const estimatedDistanceMeters = Math.max(1, Math.round(directDistanceMeters * 1.18));
+  const estimatedDurationSeconds = Math.max(60, Math.round(estimatedDistanceMeters / 1.1));
+
+  return {
+    distanceMeters: estimatedDistanceMeters,
+    durationSeconds: estimatedDurationSeconds,
+    path: [origin, destination],
+    provider: 'SafeLinked offline estimate',
+    fetchedAt: new Date().toISOString(),
+  };
 }
 
 export async function loadVicTransitIndex(): Promise<TransitIndex> {
