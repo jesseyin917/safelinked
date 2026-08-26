@@ -11,7 +11,7 @@ export default function WorkerDashboard() {
   const [gapAreas, setGapAreas] = useState<{ area_name: string; support_gap_score: number }[]>([]);
 
   useEffect(() => {
-    supabase.from('service_locations').select('current_status').then(({ data }) => {
+    supabase.from('service_locations').select('current_status').then(({ data }: { data: Array<{ current_status: string }> | null }) => {
       if (!data) return;
       setStats({
         total: data.length,

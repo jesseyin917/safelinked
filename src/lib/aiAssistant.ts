@@ -1,4 +1,3 @@
-import { supabaseAnonKey, supabaseUrl } from './supabase';
 import type { AssistantServiceMatch } from './assistantContext';
 import { normalizeAssistantReply } from './assistantReplyFormat';
 import { buildAssistantGuidanceReply } from './assistantGuidance';
@@ -53,23 +52,14 @@ export async function fetchAssistantReply({
     return normalizeAssistantReply(localGuidance);
   }
 
-  const useLocalDevProxy = import.meta.env.DEV;
-
-  if (!useLocalDevProxy && (!supabaseUrl || !supabaseAnonKey)) {
+  if (!import.meta.env.DEV) {
     throw new Error('AI help is not configured yet.');
   }
 
-  const endpoint = useLocalDevProxy
-    ? '/api/ai-assistant'
-    : `${supabaseUrl}/functions/v1/ai-assistant`;
+  const endpoint = '/api/ai-assistant';
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
-
-  if (!useLocalDevProxy) {
-    headers.Authorization = `Bearer ${supabaseAnonKey}`;
-    headers.apikey = supabaseAnonKey;
-  }
 
   let response: Response;
 

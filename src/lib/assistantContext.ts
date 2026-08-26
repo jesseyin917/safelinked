@@ -204,10 +204,11 @@ async function loadPublicServiceLocations(): Promise<ServiceLocation[]> {
 
     if (error) throw error;
 
-    cachedLocations = data ?? [];
-    cachedSuburbIndex = buildSuburbIndex(cachedLocations);
+    const locations = (data ?? []) as ServiceLocation[];
+    cachedLocations = locations;
+    cachedSuburbIndex = buildSuburbIndex(locations);
 
-    return cachedLocations;
+    return locations;
   })();
 
   cachedLocationsPromise = requestPromise;

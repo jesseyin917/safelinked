@@ -1,4 +1,6 @@
-export type LocalRow = Record<string, unknown>;
+/* eslint-disable @typescript-eslint/no-explicit-any */
+
+export type LocalRow = Record<string, any>;
 export type LocalTables = Record<string, LocalRow[]>;
 
 export interface LocalQueryResult<T> {
@@ -41,7 +43,7 @@ function projectRows(rows: LocalRow[], columns: string): LocalRow[] {
   return rows.map(row => Object.fromEntries(selected.map(column => [column, row[column]])));
 }
 
-class LocalQueryBuilder implements PromiseLike<LocalQueryResult<LocalRow[]>> {
+class LocalQueryBuilder implements PromiseLike<LocalQueryResult<any>> {
   private mutation: MutationKind = 'select';
   private columns = '*';
   private filters: Filter[] = [];
@@ -97,7 +99,7 @@ class LocalQueryBuilder implements PromiseLike<LocalQueryResult<LocalRow[]>> {
     return this;
   }
 
-  async maybeSingle(): Promise<LocalQueryResult<LocalRow>> {
+  async maybeSingle(): Promise<LocalQueryResult<any>> {
     const result = await this.execute();
     if (result.error) return { data: null, error: result.error };
     if (!result.data || result.data.length === 0) return { data: null, error: null };
@@ -105,8 +107,8 @@ class LocalQueryBuilder implements PromiseLike<LocalQueryResult<LocalRow[]>> {
     return { data: result.data[0], error: null };
   }
 
-  then<TResult1 = LocalQueryResult<LocalRow[]>, TResult2 = never>(
-    onfulfilled?: ((value: LocalQueryResult<LocalRow[]>) => TResult1 | PromiseLike<TResult1>) | null,
+  then<TResult1 = LocalQueryResult<any>, TResult2 = never>(
+    onfulfilled?: ((value: LocalQueryResult<any>) => TResult1 | PromiseLike<TResult1>) | null,
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
   ): PromiseLike<TResult1 | TResult2> {
     return this.execute().then(onfulfilled, onrejected);

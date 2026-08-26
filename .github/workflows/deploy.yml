@@ -33,13 +33,10 @@ jobs:
       - name: Install dependencies
         run: npm ci
         
-      - name: Build with Vite and Inject Secrets
+      - name: Build portfolio site
         run: npm run build
         env: 
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
           VITE_YOUTUBE_API_KEY: ${{ secrets.VITE_YOUTUBE_API_KEY }}
-          ORS_API_KEY: ${{ secrets.ORS_API_KEY }}
           
       - name: Setup Pages
         uses: actions/configure-pages@v4

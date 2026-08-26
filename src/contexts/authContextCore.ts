@@ -1,10 +1,18 @@
 import { createContext } from 'react';
-import type { Session, User } from '@supabase/supabase-js';
 import type { UserProfile } from '../types';
 
+export interface PortfolioUser {
+  id: string;
+  email: string;
+}
+
+export interface PortfolioSession {
+  user: PortfolioUser;
+}
+
 export interface AuthState {
-  session: Session | null;
-  user: User | null;
+  session: PortfolioSession | null;
+  user: PortfolioUser | null;
   profile: UserProfile | null;
   loading: boolean;
 }

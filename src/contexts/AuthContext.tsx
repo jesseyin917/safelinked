@@ -1,14 +1,30 @@
-import { useEffect, useState, useCallback, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 import { supabase } from '../lib/supabase';
 import type { UserProfile } from '../types';
 import { AuthContext, type AuthState } from './authContextCore';
 
+const PORTFOLIO_USER = {
+  id: '00000000-0000-4000-8000-000000000001',
+  email: 'visitor@safelinked.demo',
+};
+
+const DEFAULT_PROFILE: UserProfile = {
+  id: PORTFOLIO_USER.id,
+  name: 'Portfolio Visitor',
+  role: 'senior',
+  suburb: 'Melbourne',
+  font_size: 'normal',
+  high_contrast: false,
+  created_at: '2026-04-09T11:34:00.000Z',
+  updated_at: '2026-04-09T11:34:00.000Z',
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({
-    session: null,
-    user: null,
-    profile: null,
-    loading: true,
+    session: { user: PORTFOLIO_USER },
+    user: PORTFOLIO_USER,
+    profile: DEFAULT_PROFILE,
+    loading: false,
   });
 
   const fetchProfile = useCallback(async (userId: string) => {
@@ -26,79 +42,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState(prev => ({ ...prev, profile }));
   }, [state.user, fetchProfile]);
 
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        fetchProfile(session.user.id).then(profile => {
-          setState({ session, user: session.user, profile, loading: false });
-        });
-      } else {
-        setState({ session: null, user: null, profile: null, loading: false });
-      }
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (session?.user) {
-        fetchProfile(session.user.id).then(profile => {
-          setState({ session, user: session.user, profile, loading: false });
-        });
-      } else {
-        setState({ session: null, user: null, profile: null, loading: false });
-      }
-    });
-
-    return () => subscription.unsubscribe();
-  }, [fetchProfile]);
-
-  const signUp = async (email: string, password: string, name: string, role: 'senior' | 'worker') => {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          name,
-          role,
-        },
-      },
-    });
-
-    if (error) return { error: error.message };
-
-    const session = data.session;
-    if (session?.user) {
-      const profile = await fetchProfile(session.user.id);
-      setState(prev => ({
-        ...prev,
-        session,
-        user: session.user,
-        profile,
-      }));
-    }
-
+  const signUp = async (_email: string, _password: string, name: string, role: 'senior' | 'worker') => {
+    void _email;
+    void _password;
+    setState(previous => ({ ...previous, profile: { ...DEFAULT_PROFILE, name, role } }));
     return { error: null };
   };
 
-  const signIn = async (email: string, password: string) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { error: error.message };
-
-    const session = data.session;
-    if (session?.user) {
-      const profile = await fetchProfile(session.user.id);
-      setState({
-        session,
-        user: session.user,
-        profile,
-        loading: false,
-      });
-    }
-
+  const signIn = async (_email: string, _password: string) => {
+    void _email;
+    void _password;
     return { error: null };
   };
 
   const signOut = async () => {
-    await supabase.auth.signOut();
-    setState({ session: null, user: null, profile: null, loading: false });
+    setState({ session: { user: PORTFOLIO_USER }, user: PORTFOLIO_USER, profile: DEFAULT_PROFILE, loading: false });
   };
 
   return (
